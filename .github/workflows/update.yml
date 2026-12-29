@@ -1,0 +1,48 @@
+name: Update and deploy
+on:
+  schedule:
+    - cron: '41 20 * * *'   # daily, 20:41 UTC (20:41 in winter, 21:41 in summer)
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: site
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Fetch the latest results, line-ups and odds
+        if: github.event_name != 'push'
+        run: |
+          pip install --quiet beautifulsoup4 lxml
+          python tools/update.py site
+          rm -rf site/raw site/backup
+      - name: List files for offline use
+        run: python tools/files.py
+      - name: Save the new data
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site
+          git diff --cached --quiet || git commit -m "Daily data update"
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5

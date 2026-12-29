@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Scarlets match centre</title>
+<meta name="description" content="Unofficial supporter's match centre: fixtures, results, line-ups, tables and records since 1875.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#c8102e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Scarlets">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{color-scheme:light dark;--red:#c8102e;--deep:#8f0a20;--bg:light-dark(#fff,#17090c);--panel:light-dark(#f6f1f1,#251216);--ink:light-dark(#1c0d10,#f8eeee);--mute:light-dark(#6b5a5d,#bca6a9);--line:light-dark(#e5dadb,#432a2f);--win:light-dark(#c8102e,#e8364f);--loss:light-dark(#2f68a8,#4f8bd0);--draw:light-dark(#8d8083,#94868a);--link:light-dark(#a80c26,#ff8c9c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:76px}
+h1,h2,h3,.big,.num{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,6vw,52px);text-wrap:balance}h2{font-size:30px;margin-bottom:14px}h3{font-size:21px;margin:0 0 8px}
+p{margin:0 0 10px;max-width:68ch}a{color:var(--link)}img{max-width:100%;display:block}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
+section{padding-block:clamp(26px,4vw,48px)}
+.panel{background:var(--panel)}
+.mute{color:var(--mute)}.sm{font-size:14px}
+/* nav */
+#nav{position:fixed;inset:auto 0 0;z-index:9;background:#1c0d10;display:flex}
+#nav .home{display:none}
+#nav a.t{flex:1;color:#e9d9db;text-decoration:none;text-align:center;font-weight:600;font-size:13px;padding:8px 2px 10px;min-height:56px;display:grid;justify-items:center;gap:2px;border-top:3px solid transparent}
+#nav a.t[aria-current]{color:#fff;border-color:#ff4d66;background:#33171d}
+#nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:760px){body{padding-bottom:0}#nav{position:sticky;top:0;inset-inline:0;padding-inline:max(16px,calc((100vw - 1240px)/2 + 4vw));align-items:center}#nav .home{display:block;margin-right:22px}#nav .home img{height:34px}#nav a.t{flex:none;display:flex;align-items:center;padding:0 18px;font-size:16px;border-top:0;border-bottom:3px solid transparent}#nav svg{display:none}}
+:focus-visible{outline:3px solid #ff9aa8;outline-offset:2px}
+/* hero */
+.hero{background:var(--red);color:#fff;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:-6% -14% auto auto;width:min(880px,120%);aspect-ratio:1.7;background:url(img/scarlets-white.png) center/contain no-repeat;opacity:.1}
+.hero .w{position:relative}.hero a{color:#fff}
+.hero .mute{color:#ffe1e5}
+.vs{display:grid;grid-template-columns:auto 1fr;gap:clamp(18px,4vw,56px);align-items:center;margin-top:22px}
+.lg{background:#fff;border-radius:18%;aspect-ratio:1;display:grid;place-items:center;flex:none;overflow:hidden}
+.lg img{width:100%;height:100%;object-fit:contain}
+.lg.mono{background:#3a2025;color:#fff;font:800 1em "Barlow Condensed",sans-serif}
+.duo{display:flex}.duo .lg{width:clamp(92px,17vw,190px);box-shadow:0 6px 0 var(--deep)}.duo .lg+.lg{margin-left:10px}
+.pct{font:800 clamp(76px,15vw,150px)/.82 "Barlow Condensed",sans-serif}
+.bar3{display:flex;height:16px;gap:2px;margin:14px 0 8px}.bar3 i{display:block;min-width:3px;border-radius:3px}
+.hero .bar3 i:nth-child(1){background:#fff}.hero .bar3 i:nth-child(2){background:#f49aa8}.hero .bar3 i:nth-child(3){background:#5d0614}
+.keys{display:flex;flex-wrap:wrap;gap:4px 20px;font-weight:600}
+@media(max-width:560px){.vs{grid-template-columns:1fr}}
+.btn,select,input{font:600 16px Barlow,sans-serif;min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 14px;max-width:100%}
+.btn{cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.btn[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red)}
+.hero .btn{background:#fff;color:#8f0a20;border:0}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}.ctl>*{flex:1 1 150px}.ctl input{flex:2 1 220px}
+/* rows */
+.g2{display:grid;gap:clamp(24px,4vw,52px);grid-template-columns:minmax(0,1fr)}@media(min-width:900px){.g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.ms{display:grid}
+.m{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none;min-height:64px}
+.m:hover b{color:var(--link)}.m .lg{width:44px;font-size:17px}.m b{display:block;font-size:17px;line-height:1.25}
+.sc{font:700 24px "Barlow Condensed",sans-serif;display:flex;gap:9px;align-items:center;white-space:nowrap}
+.r{font:700 15px Barlow,sans-serif;width:26px;height:26px;border-radius:6px;display:grid;place-items:center;color:#fff;background:var(--draw)}.r.W{background:var(--red)}.r.L{background:#2f68a8}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:18px 14px}
+.stats .big{font-size:46px;display:block}.stats .long{font-size:26px;padding-block:9px 6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;color:var(--mute);font-size:14px}th:first-child,td:first-child,.l{text-align:left!important}
+th button{all:unset;cursor:pointer;padding:10px 0}th button:focus-visible{outline:3px solid #ff9aa8}th[aria-sort] button{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+tr.me td{background:var(--red);color:#fff;font-weight:700}
+tr[data-h]{cursor:pointer}td a{font-weight:600;text-decoration:none}td a:hover{text-decoration:underline}
+.tm{display:flex;gap:9px;align-items:center}.tm .lg{width:28px;font-size:12px}
+@media(max-width:600px){table{font-size:14px}th,td{padding:9px 6px}.nm{white-space:normal}}
+/* charts */
+svg.ch{width:100%;display:block;overflow:visible}svg.ch text{fill:var(--mute);font:500 13px Barlow,sans-serif}
+#tip{position:fixed;z-index:20;pointer-events:none;background:#1c0d10;color:#fff;padding:7px 11px;border-radius:7px;font-size:14px;max-width:240px;display:none}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin-bottom:10px}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.hb{display:grid;grid-template-columns:minmax(96px,34%) minmax(0,1fr) 52px;gap:10px;align-items:center;padding:5px 0;color:inherit;text-decoration:none;min-height:36px}.hb i{display:block;height:14px;background:var(--win);border-radius:0 4px 4px 0;min-width:2px}.hb span:last-child{text-align:right;font-weight:700}
+.hb:hover span:first-child{text-decoration:underline}
+.st{display:flex;gap:2px;height:12px;min-width:90px}.st i{border-radius:2px}
+/* match */
+.score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(10px,3vw,34px);align-items:center;margin-top:20px;text-align:center}
+.score .lg{width:clamp(72px,14vw,136px);margin:0 auto 10px}.score .big{font-size:clamp(46px,11vw,104px);white-space:nowrap}
+.tl{display:grid;gap:1px}.tl div{display:grid;grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr);gap:10px;padding:6px 0;border-bottom:1px solid var(--line);align-items:center}.tl div>span:first-child{text-align:right}.tl .mi{text-align:center;font-weight:700;color:var(--mute)}
+.ts{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:2px 8px;align-items:center;margin-bottom:12px}.ts span{grid-column:1/-1;text-align:center;font-size:14px;color:var(--mute)}.ts b:last-of-type{text-align:right}.ts .st{height:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.cp{display:inline-flex;align-items:center;gap:8px;font-weight:600}.cp .lg{width:34px;background:none}
+.news{display:block;padding:12px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}.news:hover b{color:var(--link)}
+footer{background:#1c0d10;color:#e9d9db;padding-block:34px;font-size:15px}footer a{color:#fff}
+#load{padding:80px 16px;text-align:center}
+@media(prefers-reduced-motion:no-preference){.bar3 i,.hb i{transition:width .3s}}
+td.pn{min-width:150px}#install{background:var(--panel);border-bottom:1px solid var(--line)}#install .w{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-block:10px}#install[hidden]{display:none}details.dec{border-bottom:1px solid var(--line)}details.dec summary{padding:14px 0;cursor:pointer;font-size:18px;min-height:48px}
+/* installed app */
+:root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+body{padding-top:var(--st)}body::before{content:"";position:fixed;inset:0 0 auto;height:var(--st);background:var(--red);z-index:10}
+.w{padding-inline:max(16px,4vw,env(safe-area-inset-left),env(safe-area-inset-right))}
+@media(max-width:759px){body{padding-bottom:calc(76px + var(--sb))}#nav{padding-bottom:var(--sb)}}
+@media(min-width:760px){#nav{top:var(--st)}}
+#back{position:sticky;top:var(--st);z-index:8;background:var(--deep)}#back[hidden]{display:none}#back button{all:unset;cursor:pointer;color:#fff;font-weight:600;min-height:44px;padding:0 16px;display:flex;align-items:center}#back button:focus-visible{outline:3px solid #ff9aa8;outline-offset:-4px}
+#install-b[hidden]{display:none}#install .x{all:unset;cursor:pointer;min-height:44px;padding:0 8px;font-weight:600;color:var(--link);display:inline-flex;align-items:center}
+</style>
+</head>
+<body>
+<nav id="nav" aria-label="Main"></nav>
+<div id="install" hidden><div class="w"><span id="install-t"></span><span><button class="btn" id="install-b" hidden>Install</button> <button class="x" id="install-x">Not now</button></span></div></div>
+<div id="back" hidden><button id="back-b">‹ Back</button></div>
+<main id="app"><div id="load"><h1>Scarlets match centre</h1><p id="lp" class="mute" style="margin:10px auto">Loading every match since 1875</p></div></main>
+<footer><div class="w"><p id="upd"></p><p>Results and dates: Scarlets official site, Wikipedia and ESPN, cross-checked. 1990s league tables: Cardiff RFC and Wikipedia. Line-ups and match stats: ESPN and RugbyPass. Odds: SportyTrader. Win chances are estimates for interest, not betting advice. Unofficial supporter's page; logos belong to their clubs and competitions.</p></div></footer>
+<div id="tip" role="status"></div>
+<script src="app.js"></script>
+<script src="pwa.js"></script>
+</body>
+</html>
