@@ -52,7 +52,7 @@ V.home=()=>{
  <div><h2>Latest results</h2><div class="ms">${pl.slice(-6).reverse().map(m=>mrow(m,0)).join('')}</div></div></div></section>`;
  const sea=S.find(x=>x.y==cy),t=sea?.tables.find(x=>x.comp=='league');
  h+=`<section class="panel"><div class="w g2"><div>${t?`<h2>League table</h2>${table(t,1)}`:''}</div><div><h2>${sn(cy)} leading players</h2>${leaders(cy)}</div></div></section>
- ${NEWS.length?`<section><div class="w"><h2>Club news</h2>${NEWS.slice(0,6).map(n=>`<a class="news" href="${/^https:\/\//.test(n.u)?esc(n.u):'#home'}"><b>${esc(n.t)}</b><br><span class="mute sm">${df(n.d.slice(0,10))}</span></a>`).join('')}</div></section>`:''}`;
+ ${NEWS.length?`<section><div class="w"><h2>Latest news</h2>${mix(6).map(nrow).join('')}<p style="margin-top:16px"><a class="btn" href="#news">All ${NEWS.length} stories</a></p></div></section>`:''}`;
  return [h,()=>chart($('#all'),pl.filter(m=>comp(m)&&m.s>=1999))]};
 const short=t=>{if(/llanelli/i.test(t))return 'scarlets';const e=[...Object.entries(NAME),...Object.entries(ON)].find(([k,v])=>v==t)||Object.entries(NAME).find(([k,v])=>t.toLowerCase().includes(v.toLowerCase().split(' ')[0]));return e&&e[0]};
 const table=(t,brief)=>{const H=t.head,ti=H.indexOf('Team'),want=brief?['Pos','Team','Pld','W','D','L','PD','Pts']:H,ix=want.map(x=>H.indexOf(x)).filter(i=>i>=0);
@@ -60,6 +60,15 @@ const table=(t,brief)=>{const H=t.head,ti=H.indexOf('Team'),want=brief?['Pos','T
 const top=(y,i,n=5)=>P.map(p=>[p.n,i<0?tot(p,y)[0]+tot(p,y)[1]:tot(p,y)[i],'p-'+p.k]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,n);
 const xtop=(y,i,n=5)=>P.filter(p=>p.x?.[y]).map(p=>[p.n,p.x[y][i+1],'p-'+p.k]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,n);
 const leaders=y=>[['Tries',top(y,2)],['Points',top(y,6)],...(y<1999?[['Appearances',top(y,-1)]]:[]),['Tackles',xtop(y,2)],['Metres carried',xtop(y,5)]].filter(x=>x[1].length).map(([t,a])=>`<h3>${t}</h3><div style="margin-bottom:18px">${hbars(a)}</div>`).join('');
+/* ---------- news */
+const nrow=n=>`<a class="news" href="${/^https:\/\//.test(n.u)?esc(n.u):'#home'}" target="_blank" rel="noopener"><b>${esc(n.t)}</b><br><span class="mute sm"><b>${esc(n.s||'Scarlets')}</b> · ${df(n.d.slice(0,10))}</span></a>`;
+const mix=k=>{const c={},a=NEWS.filter(n=>(c[n.s]=(c[n.s]||0)+1)<=2).slice(0,k);return a.length<k?NEWS.slice(0,k):a}; // no outlet takes more than two places on the home page
+let NS='',NL=40;
+V.news=()=>{const c={};for(const n of NEWS)c[n.s]=(c[n.s]||0)+1;const a=NEWS.filter(n=>!NS||n.s==NS);
+ return [`<section><div class="w"><h1 style="margin-bottom:14px">News</h1><p class="mute">Scarlets stories from the last 30 days. Each opens on the publisher's own site.</p>
+ <div class="ctl" style="max-width:320px;grid-template-columns:1fr"><select id="n-s" aria-label="News source"><option value="">All sources (${NEWS.length})</option>${Object.entries(c).sort((x,y)=>y[1]-x[1]).map(([s,k])=>`<option value="${esc(s)}"${NS==s?' selected':''}>${esc(s)} (${k})</option>`).join('')}</select></div>
+ ${a.slice(0,NL).map(nrow).join('')||'<p>No stories to show.</p>'}${a.length>NL?`<p style="margin-top:16px"><button class="btn" id="more">Show all ${a.length}</button></p>`:''}</div></section>`,
+ ()=>{const re=()=>{const y=scrollY;route();scrollTo(0,y)};$('#n-s').onchange=e=>{NS=e.target.value;NL=40;re()};if($('#more'))$('#more').onclick=()=>{NL=999;re()}}]};
 /* ---------- all-match chart */
 const tip=$('#tip'),showTip=(e,t)=>{tip.textContent=t;tip.style.display='block';const x=Math.min(innerWidth-tip.offsetWidth-8,Math.max(8,e.clientX-tip.offsetWidth/2));tip.style.left=x+'px';tip.style.top=Math.max(8,e.clientY-tip.offsetHeight-18)+'px'};
 const hide=()=>tip.style.display='none';
@@ -175,12 +184,12 @@ V.v=o=>{const a=M.filter(m=>m.o==o);if(!a.length)return V.records();const c=a.fi
  <section class="panel"><div class="w">${u.length?`<h2>Next</h2><div class="ms" style="margin-bottom:28px">${u.map(m=>mrow(m)).join('')}</div>`:''}<h2>Every meeting</h2><div class="ms">${c.slice().reverse().slice(0,L).map(m=>mrow(m)).join('')}</div>${c.length>L?`<p style="margin-top:16px"><button class="btn" id="more">Show all ${c.length}</button></p>`:''}</div></section>`,()=>{chart($('#all'),c);if($('#more'))$('#more').onclick=()=>{VL[o]=9999;const y=scrollY;route();scrollTo(0,y)}}]};
 /* ---------- shell */
 const IC={home:'<path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/>',matches:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',players:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>',seasons:'<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',records:'<path d="M7 4h10v5a5 5 0 0 1-10 0zM12 14v6M8 20h8M7 6H4c0 3 1 4 3 4M17 6h3c0 3-1 4-3 4"/>'};
-const T=[['home','Home'],['matches','Matches'],['players','Players'],['seasons','Seasons'],['records','Records']],PAR={m:'matches',p:'players',s:'seasons',v:'records'};
+const T=[['home','Home'],['matches','Matches'],['players','Players'],['seasons','Seasons'],['records','Records']],PAR={news:'home',m:'matches',p:'players',s:'seasons',v:'records'};
 $('#nav').innerHTML='<a class="home" href="#home" aria-label="Scarlets, home"><img src="img/scarlets-white.png" alt=""></a>'+T.map(([k,l])=>`<a class="t" href="#${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>${l}</a>`).join('');
 const pos={};let last='',ARC=0,NOARC=0;
 const route=()=>{const h=location.hash.slice(1)||'home',x=h.match(/^([mpsv])-(.+)$/),v=x?x[1]:V[h]?h:'home';pos[last]=scrollY;last=h;hide();
- if(ARC&&v!='home'){$('#app').innerHTML='<section><div class="w"><p>Loading the club archive</p></div></section>';ARC.then(()=>{if((location.hash.slice(1)||'home')==h)route()});return}
- const [html,after]=V[v](x?.[2]);$('#app').innerHTML=(NOARC&&v!='home'?'<section><div class="w"><p>Seasons before 1999 did not load. Reopen the page to try again.</p></div></section>':'')+html;after?.();
+ if(ARC&&v!='home'&&v!='news'){$('#app').innerHTML='<section><div class="w"><p>Loading the club archive</p></div></section>';ARC.then(()=>{if((location.hash.slice(1)||'home')==h)route()});return}
+ const [html,after]=V[v](x?.[2]);$('#app').innerHTML=(NOARC&&v!='home'&&v!='news'?'<section><div class="w"><p>Seasons before 1999 did not load. Reopen the page to try again.</p></div></section>':'')+html;after?.();
  $$('#nav a.t').forEach(a=>a.toggleAttribute('aria-current',a.hash.slice(1)==(PAR[v]||v)));$$('#nav a[aria-current]').forEach(a=>a.setAttribute('aria-current','page'));
  scrollTo(0,!x&&pos[h]||0)};
 (async()=>{try{

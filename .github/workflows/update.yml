@@ -1,7 +1,10 @@
 name: Update and deploy
 on:
   schedule:
-    - cron: '41 20 * * *'   # daily, 20:41 UTC (20:41 in winter, 21:41 in summer)
+    # three times a day, UTC (one hour later on the clock in summer)
+    - cron: '43 6 * * *'
+    - cron: '13 13 * * *'
+    - cron: '43 21 * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -39,7 +42,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add site
-          git diff --cached --quiet || git commit -m "Daily data update"
+          git diff --cached --quiet || git commit -m "Data update"
           git pull --rebase origin main
           git push origin HEAD:main
       - uses: actions/configure-pages@v6

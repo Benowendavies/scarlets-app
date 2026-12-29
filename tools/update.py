@@ -27,7 +27,7 @@ run(T+'/predict.py',raw,data)
 try:
     P=json.loads(get('https://www.scarlets.wales/wp-json/wp/v2/article?per_page=40&orderby=date&order=desc&_fields=date,link,title,content')); P=[p for p in P if '/cy/' not in p['link'] and 'lang=cy' not in p['link']]; P.sort(key=lambda p:p['date'],reverse=True)
     N=[dict(d=p['date'][:16],t=html.unescape(re.sub('<[^>]+>','',p['title']['rendered'])),u=p['link']) for p in P]
-    if N: json.dump(N[:12],open(data+'/news.json','w'),ensure_ascii=False)
+    json.dump(N,open(raw+'/club.json','w'),ensure_ascii=False)
     from collections import Counter
     dor=Counter(' '.join(m) for p in P for m in re.findall(r"Scarlets [Dd]irector of [Rr]ugby ([A-Z][\w'’-]+) ([A-Z][\w'’-]+)",re.sub('<[^>]+>',' ',p['content']['rendered']))).most_common(1)
     if dor and dor[0][1]>1:   # Wikipedia's season page only lists head coach and chairman
@@ -37,6 +37,7 @@ try:
     TN=[p for p in TN if (n-dt.date.fromisoformat(p['date'][:10])).days<6]
     for p in TN: print('TEAM NEWS?',p['date'],p['link']); print(re.sub(r'\s+',' ',html.unescape(re.sub('<[^>]+>',' ',p['content']['rendered'])))[:1800])
 except Exception as e: print('news failed',e)
+run(T+'/news.py',raw+'/club.json',data)
 up=[m for m in now if 'f' not in m]; new=[m for m in now if 'f' in m and 'f' not in before.get(m['id'],{'f':1})]
 json.dump(dict(at=dt.datetime.now(dt.timezone.utc).isoformat(timespec='minutes'),season=y),open(data+'/meta.json','w'))
 print('\nSUMMARY season',y,'| new results:',[(m['d'],m['o'],m['f'],m['a']) for m in new],'| next:',up[0] if up else None,'| lineup published:',bool(up and up[0].get('lu')))
