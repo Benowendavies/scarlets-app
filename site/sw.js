@@ -1,5 +1,5 @@
 // Offline support. Data and code: newest first, saved copy if there is no signal. Badges, fonts and the archive: saved copy first.
-const C='scarlets-v1';
+const C='scarlets-v2';
 const SHELL=['./','app.js','pwa.js','fonts.css','manifest.webmanifest',...'matches players seasons predict news meta old-matches old-players comps'.split(' ').map(x=>`data/${x}.json`)];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{

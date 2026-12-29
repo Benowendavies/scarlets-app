@@ -186,7 +186,7 @@ const route=()=>{const h=location.hash.slice(1)||'home',x=h.match(/^([mpsv])-(.+
 (async()=>{try{
  [M,P,S,PR,NEWS,META,MAN]=await Promise.all([get('matches.json'),get('players.json'),get('seasons.json'),get('predict.json'),get('news.json').catch(()=>[]),get('meta.json'),get('lineup.json').catch(()=>({}))]);
  const td=new Date();td.setHours(0,0,0,0);M=M.filter(m=>played(m)||D8(m.d)>=td);
- for(const p of P)PK[p.k]=p;
+ for(const p of P){p.s||={};PK[p.k]=p}
  if(MAN.us){const m=M.find(m=>m.id==MAN.id&&!played(m)&&!m.lu);if(m)m.lu=2}
  $('#upd').dataset.at=META.at;$('#upd').textContent='Last updated '+new Date(META.at).toLocaleString('en-GB',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'.';
  ARC=Promise.all([get('old-matches.json'),get('old-players.json'),get('comps.json')]).then(async([a,b,cc])=>{Object.assign(ON,a.names);
@@ -197,5 +197,5 @@ const route=()=>{const h=location.hash.slice(1)||'home',x=h.match(/^([mpsv])-(.+
   for(let y=2026;y<=META.season;y++){const d=await detail(y);for(const m of M.filter(m=>m.s==y&&comp(m)&&d[m.id])){const g=grp(m);if(g)for(const q of d[m.id].us||[]){const p=PK[q[7]];if(!q[4]||!p)continue;const n=t=>(d[m.id].ev||[]).filter(e=>e[2]&&e[1]==t&&e[3]==q[1]).length;add((p.c||={})[g]||=Array(9).fill(0),[q[3]?1:0,q[3]?0:1,q[8]?.[1]??n('T'),n('C'),n('P'),n('D'),q[8]?.[0]??0,n('Y'),n('R')])}}}
   P.sort((x,y)=>x.n.localeCompare(y.n))}).catch(e=>{console.error(e);NOARC=1}).then(()=>{ARC=0});
  addEventListener('hashchange',route);route();
-}catch(e){$('#lp').textContent='The match data did not load. Check your connection and reopen the page.';console.error(e)}})();
+}catch(e){$('#lp').textContent=navigator.onLine===false?'No signal, and nothing is saved on this phone yet. Reopen the app when you are online.':'Something went wrong loading the match centre. Please reopen it; if it keeps happening, the latest update has a fault.';console.error(e)}})();
 }

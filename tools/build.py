@@ -302,7 +302,7 @@ for m in M:
             if d.get(k): z[k]=d[k]
         by[m['s']].append(z)
 for y,a in by.items(): dump(f'detail-{y}.json',a)
-dump('players.json',[dict(k=k,**{a:b for a,b in p.items() if a in('n','nat','pos','s','x','pre') and b}) for k,p in sorted(P.items(),key=lambda z:z[1]['n'])])
+dump('players.json',[dict(k=k,**{a:b for a,b in p.items() if a in('n','nat','pos','s','x','pre') and (b or a=='s')}) for k,p in sorted(P.items(),key=lambda z:z[1]['n'])])
 if RPG:   # live league table
     r=max((x for x in RPG.values() if ((x['g']['stats'].get('standings') or {}).get('standings') or None) and 'nited' in x['g']['game']['compTitle']),key=lambda x:x['d'],default=None); y=max(W)
     if r and r['d']>f'{y}-08':

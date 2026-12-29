@@ -29,6 +29,8 @@ jobs:
           pip install --quiet beautifulsoup4 lxml
           python tools/update.py site
           rm -rf site/raw site/backup
+      - name: Check the app still opens
+        run: bash tools/check.sh
       - name: List files for offline use
         run: python tools/files.py
       - name: Save the new data
