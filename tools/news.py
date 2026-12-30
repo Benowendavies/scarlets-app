@@ -48,13 +48,16 @@ for x in pages[len(D):]:
         if s and wanted(t): new.append(dict(d=stamp(d),t=t,u=l,s=s))
 try: old=json.load(open(data+'/news.json'))
 except Exception: old=[]
-for n in old: n.setdefault('s','Scarlets')
+old=[dict(d=v['d'],t=v['t'],u=v['u'],s=v.get('s','Scarlets')) for n in old for v in [n]+n.get('also',[])]   # open up earlier groups
 old=[n for n in old if n['s']=='Scarlets' or wanted(n['t'])]
 lo=stamp(NOW-dt.timedelta(days=DAYS)); hi=stamp(NOW+dt.timedelta(hours=2)); seen=set(); out=[]
 for n in new+old:   # direct links first, so they win over the Google copy
-    k=fold(n['t'])
+    k=(n['s'],fold(n['t']))
     if k in seen or not n['u'].startswith('https://') or not lo<=n['d']<=hi: continue
     seen.add(k); out.append({a:n[a] for a in 'dtus'})
-out.sort(key=lambda n:n['d'],reverse=True); out=out[:200]
+from newsgroup import group
+try: ms=json.load(open(data+'/matches.json'))
+except Exception: ms=[]
+total=len(out); out=group(out,ms)[:200]
 if out: json.dump(out,open(data+'/news.json','w'),ensure_ascii=False,separators=(',',':'))
-from collections import Counter; print('NEWS',len(out),dict(Counter(n['s'] for n in out).most_common()))
+from collections import Counter; print('NEWS',total,'articles,',len(out),'stories',dict(Counter(n['s'] for n in out).most_common()))

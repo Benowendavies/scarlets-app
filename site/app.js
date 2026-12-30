@@ -52,7 +52,7 @@ V.home=()=>{
  <div><h2>Latest results</h2><div class="ms">${pl.slice(-6).reverse().map(m=>mrow(m,0)).join('')}</div></div></div></section>`;
  const sea=S.find(x=>x.y==cy),t=sea?.tables.find(x=>x.comp=='league');
  h+=`<section class="panel"><div class="w g2"><div>${t?`<h2>League table</h2>${table(t,1)}`:''}</div><div><h2>${sn(cy)} leading players</h2>${leaders(cy)}</div></div></section>
- ${NEWS.length?`<section><div class="w"><h2>Latest news</h2>${mix(6).map(nrow).join('')}<p style="margin-top:16px"><a class="btn" href="#news">All ${NEWS.length} stories</a></p></div></section>`:''}`;
+ ${NEWS.length?`<section><div class="w"><h2>Latest news</h2>${mix(6).map(n=>nrow(n)).join('')}<p style="margin-top:16px"><a class="btn" href="#news">All ${NEWS.length} stories</a></p></div></section>`:''}`;
  return [h,()=>chart($('#all'),pl.filter(m=>comp(m)&&m.s>=1999))]};
 const short=t=>{if(/llanelli/i.test(t))return 'scarlets';const e=[...Object.entries(NAME),...Object.entries(ON)].find(([k,v])=>v==t)||Object.entries(NAME).find(([k,v])=>t.toLowerCase().includes(v.toLowerCase().split(' ')[0]));return e&&e[0]};
 const table=(t,brief)=>{const H=t.head,ti=H.indexOf('Team'),want=brief?['Pos','Team','Pld','W','D','L','PD','Pts']:H,ix=want.map(x=>H.indexOf(x)).filter(i=>i>=0);
@@ -61,13 +61,15 @@ const top=(y,i,n=5)=>P.map(p=>[p.n,i<0?tot(p,y)[0]+tot(p,y)[1]:tot(p,y)[i],'p-'+
 const xtop=(y,i,n=5)=>P.filter(p=>p.x?.[y]).map(p=>[p.n,p.x[y][i+1],'p-'+p.k]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,n);
 const leaders=y=>[['Tries',top(y,2)],['Points',top(y,6)],...(y<1999?[['Appearances',top(y,-1)]]:[]),['Tackles',xtop(y,2)],['Metres carried',xtop(y,5)]].filter(x=>x[1].length).map(([t,a])=>`<h3>${t}</h3><div style="margin-bottom:18px">${hbars(a)}</div>`).join('');
 /* ---------- news */
-const nrow=n=>`<a class="news" href="${/^https:\/\//.test(n.u)?esc(n.u):'#home'}" target="_blank" rel="noopener"><b>${esc(n.t)}</b><br><span class="mute sm"><b>${esc(n.s||'Scarlets')}</b> · ${df(n.d.slice(0,10))}</span></a>`;
-const mix=k=>{const c={},a=NEWS.filter(n=>(c[n.s]=(c[n.s]||0)+1)<=2).slice(0,k);return a.length<k?NEWS.slice(0,k):a}; // no outlet takes more than two places on the home page
+const nhref=n=>/^https:\/\//.test(n.u)?esc(n.u):'#home';
+const outs=n=>{const seen={[n.s]:1};return (n.also||[]).filter(a=>!seen[a.s]&&(seen[a.s]=1))}; // one link per other outlet
+const nrow=(n,full)=>{const o=outs(n);return `<div class="nw"><a class="news" href="${nhref(n)}" target="_blank" rel="noopener"><b>${esc(n.t)}</b><br><span class="mute sm"><b>${esc(n.s||'Scarlets')}</b> · ${df(n.d.slice(0,10))}${o.length&&full!==1?` · and ${o.length} other ${o.length>1?'sites':'site'}`:''}</span></a>${o.length&&full===1?`<p class="also sm"><span class="mute">Also on</span> ${o.map(a=>`<a href="${nhref(a)}" target="_blank" rel="noopener">${esc(a.s)}</a>`).join('')}</p>`:''}</div>`};
+const mix=k=>{const c={},a=NEWS.filter(n=>n.also||(c[n.s]=(c[n.s]||0)+1)<=2).slice(0,k);return a.length<k?NEWS.slice(0,k):a}; // at most two single-outlet stories each on the home page; stories several sites cover always count
 let NS='',NL=40;
-V.news=()=>{const c={};for(const n of NEWS)c[n.s]=(c[n.s]||0)+1;const a=NEWS.filter(n=>!NS||n.s==NS);
- return [`<section><div class="w"><h1 style="margin-bottom:14px">News</h1><p class="mute">Scarlets stories from the last 30 days. Each opens on the publisher's own site.</p>
+V.news=()=>{const c={};for(const n of NEWS)for(const s of new Set([n,...(n.also||[])].map(a=>a.s)))c[s]=(c[s]||0)+1;const a=NS?NEWS.flatMap(n=>n.s==NS?[n]:(n.also||[]).filter(a=>a.s==NS).slice(0,1)):NEWS;
+ return [`<section><div class="w"><h1 style="margin-bottom:14px">News</h1><p class="mute">Scarlets stories from the last 30 days. The same news from several sites is shown once, with links to the others.</p>
  <div class="ctl" style="max-width:320px;grid-template-columns:1fr"><select id="n-s" aria-label="News source"><option value="">All sources (${NEWS.length})</option>${Object.entries(c).sort((x,y)=>y[1]-x[1]).map(([s,k])=>`<option value="${esc(s)}"${NS==s?' selected':''}>${esc(s)} (${k})</option>`).join('')}</select></div>
- ${a.slice(0,NL).map(nrow).join('')||'<p>No stories to show.</p>'}${a.length>NL?`<p style="margin-top:16px"><button class="btn" id="more">Show all ${a.length}</button></p>`:''}</div></section>`,
+ ${a.slice(0,NL).map(n=>nrow(n,1)).join('')||'<p>No stories to show.</p>'}${a.length>NL?`<p style="margin-top:16px"><button class="btn" id="more">Show all ${a.length}</button></p>`:''}</div></section>`,
  ()=>{const re=()=>{const y=scrollY;route();scrollTo(0,y)};$('#n-s').onchange=e=>{NS=e.target.value;NL=40;re()};if($('#more'))$('#more').onclick=()=>{NL=999;re()}}]};
 /* ---------- all-match chart */
 const tip=$('#tip'),showTip=(e,t)=>{tip.textContent=t;tip.style.display='block';const x=Math.min(innerWidth-tip.offsetWidth-8,Math.max(8,e.clientX-tip.offsetWidth/2));tip.style.left=x+'px';tip.style.top=Math.max(8,e.clientY-tip.offsetHeight-18)+'px'};
