@@ -887,7 +887,7 @@
 {"id":"20261212","s":2026,"d":"2026-12-12","ko":"19:00","c":"challenge","cn":"Challenge Cup","o":"sharks","v":"A","f":14,"a":48,"att":6110,"ven":"Hollywoodbets Kings Park","ref":"Benoit Rousselet","x":1,"sc":"Tries: Page (2) 2' c, 78' c Conversions: Leggatt-Jones (2) 3', 78'"},
 {"id":"20261218","s":2026,"d":"2026-12-18","ko":"19:00","c":"league","cn":"United Rugby Championship","r":"Round 7","o":"munster","v":"A","f":0,"a":10,"att":6895,"ven":"Virgin Media Park","ref":"Hollie Davidson","x":1},
 {"id":"20261226","s":2026,"d":"2026-12-26","ko":"17:00","c":"league","cn":"United Rugby Championship","r":"Round 8","o":"ospreys","v":"A","f":20,"a":45,"ht":["3","14"],"att":6578,"ven":"St Helen's","ref":"Adam Jones","x":1,"sc":"Tries: Page 42' c, Roberts 69' m, Macleod 77' m Conversions: Costelow 43' Penalties: Costelow 17'"},
-{"id":"20270102","s":2026,"d":"2027-01-02","ko":"15:00","c":"league","cn":"United Rugby Championship","o":"dragons","v":"H","ven":"Parc y Scarlets"},
+{"id":"20270102","s":2026,"d":"2027-01-02","ko":"15:00","c":"league","cn":"United Rugby Championship","o":"dragons","v":"H","ven":"Parc y Scarlets","lu":1},
 {"id":"20270109","s":2026,"d":"2027-01-09","ko":"20:00","c":"challenge","cn":"Challenge Cup","o":"lyon","v":"H","ven":"Parc y Scarlets"},
 {"id":"20270116","s":2026,"d":"2027-01-16","ko":"16:00","c":"challenge","cn":"Challenge Cup","o":"castres","v":"A","ven":"Stade Pierre Fabre"},
 {"id":"20270122","s":2026,"d":"2027-01-22","ko":"19:00","c":"league","cn":"United Rugby Championship","o":"glasgow","v":"A","ven":"Scotstoun Stadium"},
